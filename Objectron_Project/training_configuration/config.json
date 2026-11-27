@@ -1,0 +1,27 @@
+{
+  "drive_root": "/content/drive/MyDrive/Objectron_Project",
+  "local_root": "/content/objectron_scratch",
+  "device": "cuda",
+  "categories": [
+    "cereal_box",
+    "book"
+  ],
+  "train_videos_per_cat": 150,
+  "val_fraction": 0.15,
+  "test_videos_per_cat": 50,
+  "frames_per_video_candidate": 10,
+  "frames_per_video_train": 4,
+  "img_size": 224,
+  "batch_size": 32,
+  "lr_backbone": 0.0001,
+  "lr_head": 0.001,
+  "weight_decay": 0.0001,
+  "max_epochs": 25,
+  "patience": 7,
+  "seed": 42,
+  "num_workers": 2,
+  "mixed_precision": true,
+  "max_gpu_hours": 1.0,
+  "volumetric_divisor": 5000,
+  "objectron_base": "https://storage.googleapis.com/objectron"
+}

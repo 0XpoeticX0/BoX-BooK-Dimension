@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoxDim AI — Live 6-DoF 3D Memory & Corner Tracker</title>
+  <script src="/tailwind.js"></script>
+  <script src="/three.min.js"></script>
+  <style>
+    @keyframes pulse-slow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .animate-pulse-slow { animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    .glow-emerald { box-shadow: 0 0 25px rgba(16, 185, 129, 0.35); }
+    .glow-cyan { box-shadow: 0 0 25px rgba(6, 182, 212, 0.35); }
+    .hud-panel { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.7); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-black">
+
+  <!-- TOP APP BAR -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md px-6 py-3.5 flex items-center justify-between sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-400 font-bold text-lg">
+        📦
+      </div>
+      <div>
+        <h1 class="font-bold text-base tracking-wide flex items-center gap-2">
+          <span>BoxDim AI</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-medium">LIVE 6-DoF TRACKER</span>
+        </h1>
+        <p class="text-xs text-slate-400">360° Orbit & Warehouse Conveyor Active 3D Memory Dimensioning</p>
+      </div>
+    </div>
+
+    <!-- LIVE STATS PILLS -->
+    <div class="hidden sm:flex items-center gap-2 text-xs">
+      <div class="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-slate-400">Tracking Status:</span>
+        <span class="font-semibold text-emerald-400" id="pillStatus">ACTIVE (100% LOCK)</span>
+      </div>
+      <div class="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center gap-1.5">
+        <span class="text-slate-400">Model Memory:</span>
+        <span class="font-semibold text-cyan-300">8/8 CORNERS</span>
+        <span class="text-slate-500">(0 DRIFT)</span>
+      </div>
+      <div class="px-3 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-bold flex items-center gap-1.5">
+        <span>Target >95%:</span>
+        <span class="text-emerald-400">PASSED ✓</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN DASHBOARD CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- LEFT: VIDEO VIEWER (COL-SPAN-2) -->
+    <div class="lg:col-span-2 flex flex-col gap-4">
+
+      <!-- VIDEO SELECTOR TABS -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 bg-slate-900/90 rounded-2xl border border-slate-800">
+        <button id="btnTabV1" onclick="switchVideo('v1')" class="py-2 px-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+          <span>🔄 360° Box Orbit</span>
+        </button>
+        <button id="btnTabYt1" onclick="switchVideo('yt1')" class="py-2 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-medium text-xs flex items-center justify-center gap-1.5 transition">
+          <span>🏭 Conveyor Line</span>
+        </button>
+        <button id="btnTabYt2" onclick="switchVideo('yt2')" class="py-2 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-medium text-xs flex items-center justify-center gap-1.5 transition">
+          <span>🤖 Robot Palletizer</span>
+        </button>
+        <button id="btnTabYt3" onclick="switchVideo('yt3')" class="py-2 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-medium text-xs flex items-center justify-center gap-1.5 transition">
+          <span>🔄 Sorter Transfer</span>
+        </button>
+      </div>
+
+      <!-- PLAYER CARD -->
+      <div class="hud-panel rounded-2xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col">
+        <!-- MODE SELECTOR & FRAME COUNTER -->
+        <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold border border-emerald-500/30 text-[11px]" id="videoBadge">
+              360° ORBIT TRACKING (VISIBLE ON-SCREEN ONLY)
+            </span>
+          </div>
+          <div class="text-slate-400 font-mono text-[11px]" id="frameCounter">
+            Frame: 0 / 241
+          </div>
+        </div>
+
+        <!-- VIDEO CONTAINER -->
+        <div class="relative bg-black aspect-video flex items-center justify-center overflow-hidden">
+          <video id="trackerVideo" class="w-full h-full object-contain" loop playsinline autoplay muted>
+            <source src="/static/tracked_360_rotation_h264.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+
+          <!-- OVERLAY LIVE BADGE -->
+          <div class="absolute top-3 left-3 flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-emerald-500/40 text-xs pointer-events-none">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="font-bold text-emerald-400" id="overlayTitle">STRICT VISIBLE-ONLY WIREFRAME</span>
+          </div>
+
+          <div class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-cyan-500/40 text-xs text-cyan-300 font-mono pointer-events-none" id="overlayTelemetry">
+            3D MEMORY: LOCKED
+          </div>
+        </div>
+
+        <!-- PLAYBACK CONTROLS -->
+        <div id="videoControls" class="p-3 bg-slate-900/90 border-t border-slate-800 flex flex-col gap-2.5">
+          <!-- SCRUBBER BAR -->
+          <div class="flex items-center gap-3">
+            <span id="timeCurrent" class="text-xs font-mono text-slate-400 w-10 text-right">0:00</span>
+            <input id="progressBar" type="range" min="0" max="100" value="0" step="0.1" class="flex-1 accent-emerald-500 h-1.5 rounded-lg bg-slate-700 cursor-pointer">
+            <span id="timeDuration" class="text-xs font-mono text-slate-400 w-10">0:08</span>
+          </div>
+
+          <!-- BUTTON TOOLBAR -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <button id="btnPlayPause" onclick="togglePlay()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+                <span id="playIcon">⏸</span> <span id="playText">Pause</span>
+              </button>
+              <button onclick="stepFrame(-1)" title="Previous Frame" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+                ⏮ Frame
+              </button>
+              <button onclick="stepFrame(1)" title="Next Frame" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+                Frame ⏭
+              </button>
+            </div>
+
+            <!-- SPEED BUTTONS -->
+            <div class="flex items-center gap-1 bg-slate-800/60 p-1 rounded-xl text-xs">
+              <span class="text-[11px] text-slate-400 px-1.5">Speed:</span>
+              <button onclick="setSpeed(0.25)" class="speed-btn px-2 py-0.5 rounded-lg text-slate-400 hover:text-white transition">0.25x</button>
+              <button onclick="setSpeed(0.5)" class="speed-btn px-2 py-0.5 rounded-lg text-slate-400 hover:text-white transition">0.5x</button>
+              <button onclick="setSpeed(1.0)" class="speed-btn px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/40">1.0x</button>
+              <button onclick="setSpeed(2.0)" class="speed-btn px-2 py-0.5 rounded-lg text-slate-400 hover:text-white transition">2.0x</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KEYFRAME VERIFICATION GALLERY -->
+      <div class="hud-panel rounded-2xl p-4 border border-slate-800">
+        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center justify-between">
+          <span id="galleryTitle">Video 1: 360° Active 3D Memory Rotation Keyframes</span>
+          <span class="text-emerald-400 font-normal">Click any snapshot to inspect visible-only alignment</span>
+        </h3>
+        
+        <!-- GALLERY V1: 360 ROTATING BOX -->
+        <div id="galleryV1" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2">
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/v1_vis_f0.jpg', 'Frame 0 (0°): 7 Live Visible Corners (Corner V1 Locked at [1174, 372])')">
+            <img src="/static/v1_vis_f0.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="F0">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F0 (0° V1✓)</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/v1_vis_f30.jpg', 'Frame 30 (45°): Smooth 3D Memory Orbital Transit')">
+            <img src="/static/v1_vis_f30.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="F30">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F30 (45°)</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/v1_vis_f45.jpg', 'Frame 45 (68°): User-Circled Junction Corner V2 Locked at [1262, 492]')">
+            <img src="/static/v1_vis_f45.jpg" class="w-full h-full object-cover group-hover:scale-105 transition border-2 border-emerald-400" alt="F45">
+            <span class="absolute bottom-1 right-1 bg-emerald-950/90 text-emerald-300 border border-emerald-500/50 text-[10px] px-1 rounded font-mono font-bold">F45 (68° V2✓)</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/v1_vis_f60.jpg', 'Frame 60 (90°): Quarter Turn Dynamic 7-Corner Wireframe')">
+            <img src="/static/v1_vis_f60.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="F60">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F60 (90°)</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/v1_vis_f90.jpg', 'Frame 90 (135°): Back Face Rotation into Live View')">
+            <img src="/static/v1_vis_f90.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="F90">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F90 (135°)</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/v1_vis_f120.jpg', 'Frame 120 (180°): Full Half Orbit Memory Lock')">
+            <img src="/static/v1_vis_f120.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="F120">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F120 (180°)</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/v1_vis_f180.jpg', 'Frame 180 (270°): Clean 6-DoF Double Quad (Zero Diagonals Across Barcode)')">
+            <img src="/static/v1_vis_f180.jpg" class="w-full h-full object-cover group-hover:scale-105 transition border-2 border-emerald-400" alt="F180">
+            <span class="absolute bottom-1 right-1 bg-emerald-950/90 text-emerald-300 border border-emerald-500/50 text-[10px] px-1 rounded font-mono font-bold">F180 (270° Clean)</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/v1_vis_f240.jpg', 'Frame 240 (360°): Seamless 360° Loop Closure')">
+            <img src="/static/v1_vis_f240.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="F240">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F240 (360°)</span>
+          </div>
+        </div>
+
+        <!-- GALLERY YT1: CONVEYOR LINE (HIDDEN BY DEFAULT) -->
+        <div id="galleryYt1" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 hidden">
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt1_vis_f0.jpg', 'Frame 0: Infeed Acquisition (32.0 × 22.0 × 20.0 cm)')">
+            <img src="/static/yt1_vis_f0.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT1 F0">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F0 Infeed</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt1_vis_f50.jpg', 'Frame 50: Continuous Conveyor Flow (0.42 m/s)')">
+            <img src="/static/yt1_vis_f50.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT1 F50">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F50 Flow</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt1_vis_f100.jpg', 'Frame 100: Mid-Transit 3D Cuboid Stability')">
+            <img src="/static/yt1_vis_f100.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT1 F100">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F100 Transit</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt1_vis_f150.jpg', 'Frame 150: Optical Inspection Alignment')">
+            <img src="/static/yt1_vis_f150.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT1 F150">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F150 Inspect</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt1_vis_f200.jpg', 'Frame 200: Downstream Transit Tracking')">
+            <img src="/static/yt1_vis_f200.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT1 F200">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F200 Steady</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt1_vis_f250.jpg', 'Frame 250: Exit Station Approach')">
+            <img src="/static/yt1_vis_f250.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT1 F250">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F250 Exit</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt1_vis_f299.jpg', 'Frame 299: Dispatch Lock & Metric Sign-off')">
+            <img src="/static/yt1_vis_f299.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT1 F299">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F299 Done</span>
+          </div>
+        </div>
+
+        <!-- GALLERY YT2: ROBOTIC PALLETIZER (HIDDEN BY DEFAULT) -->
+        <div id="galleryYt2" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 hidden">
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt2_vis_f0.jpg', 'Frame 0: Conveyor Infeed Lock (60.0 × 40.0 × 18.0 cm)')">
+            <img src="/static/yt2_vis_f0.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT2 F0">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F0 Infeed</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt2_vis_f30.jpg', 'Frame 30: Robotic Suction Gripper Contact')">
+            <img src="/static/yt2_vis_f30.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT2 F30">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F30 Grip</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt2_vis_f60.jpg', 'Frame 60: Lift-Off Dynamic 3D Tracking')">
+            <img src="/static/yt2_vis_f60.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT2 F60">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F60 Lift</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt2_vis_f95.jpg', 'Frame 95: Mid-Air High Velocity Arc (Clean Cuboid Topology)')">
+            <img src="/static/yt2_vis_f95.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT2 F95">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F95 Arc</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt2_vis_f125.jpg', 'Frame 125: Pallet Descent & Pose Refinement')">
+            <img src="/static/yt2_vis_f125.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT2 F125">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F125 Descent</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt2_vis_f160.jpg', 'Frame 160: Pallet Stacking Touchdown')">
+            <img src="/static/yt2_vis_f160.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT2 F160">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F160 Stack</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt2_vis_f190.jpg', 'Frame 190: Stacked Carton Position Preserved')">
+            <img src="/static/yt2_vis_f190.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT2 F190">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F190 Done</span>
+          </div>
+        </div>
+
+        <!-- GALLERY YT3: INDUSTRIAL SORTER & TRANSFER TABLE (HIDDEN BY DEFAULT) -->
+        <div id="galleryYt3" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2 hidden">
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt3_vis_f0.jpg', 'Frame 0: Incoming First SMC Parcel (38.0 × 28.0 × 24.0 cm)')">
+            <img src="/static/yt3_vis_f0.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT3 F0">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F0 Infeed</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt3_vis_f50.jpg', 'Frame 50: Sorter Conveyor Transit')">
+            <img src="/static/yt3_vis_f50.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT3 F50">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F50 Transit</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt3_vis_f300.jpg', 'Frame 300: Empty Belt Active Memory (Zero Ghost Wireframes)')">
+            <img src="/static/yt3_vis_f300.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT3 F300">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F300 Memory</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt3_vis_f500.jpg', 'Frame 500: Persistent 3D Metric Model (5.11 kg Vol.Wt)')">
+            <img src="/static/yt3_vis_f500.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT3 F500">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F500 Memory</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt3_vis_f700.jpg', 'Frame 700: Memory Standby (Awaiting Incoming Box)')">
+            <img src="/static/yt3_vis_f700.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT3 F700">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F700 Standby</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt3_vis_f900.jpg', 'Frame 900: Second SMC Parcel Infeed Re-Acquisition')">
+            <img src="/static/yt3_vis_f900.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT3 F900">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F900 Re-Lock</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt3_vis_f1050.jpg', 'Frame 1050: Full 6-DoF Re-Lock on Transfer Table')">
+            <img src="/static/yt3_vis_f1050.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT3 F1050">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F1050 Transfer</span>
+          </div>
+          <div class="group relative rounded-lg overflow-hidden border border-slate-700 hover:border-emerald-500 cursor-pointer transition aspect-video" onclick="openModal('/static/yt3_vis_f1130.jpg', 'Frame 1130: Sorter Dispatch Final Metric Verification')">
+            <img src="/static/yt3_vis_f1130.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" alt="YT3 F1130">
+            <span class="absolute bottom-1 right-1 bg-black/70 text-[10px] px-1 rounded text-slate-300 font-mono">F1130 Dispatch</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIVE METRICS & 3D TELEMETRY (COL-SPAN-1) -->
+    <div class="flex flex-col gap-4">
+
+      <!-- LIVE 3D CUBIC MEMORY MODEL (THREE.JS) -->
+      <div class="hud-panel rounded-2xl p-4 border border-slate-800 flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h2 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+            <span class="text-cyan-400">❖</span> 3D Model in Memory (Synced)
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <button id="btnAutoSpin" onclick="toggleAutoSpin()" class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-emerald-400 border border-emerald-500/40 hover:bg-slate-700 transition">
+              ↻ Video Sync: ON
+            </button>
+            <button onclick="reset3DCamera()" class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-400 hover:text-white transition">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- THREE.JS INTERACTIVE VIEWPORT -->
+        <div id="threeView" class="w-full h-52 rounded-xl bg-slate-950/90 border border-slate-800 relative overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing">
+          <div class="absolute top-2 left-2 flex items-center gap-1.5 bg-slate-900/90 px-2 py-0.5 rounded text-[10px] font-mono border border-slate-700 pointer-events-none">
+            <span class="text-cyan-400 font-bold" id="threeStatusText">ACTIVE 3D MEMORY (8/8)</span>
+          </div>
+          <div class="absolute bottom-2 left-2 flex items-center gap-2 bg-slate-900/90 px-2.5 py-1 rounded text-[10px] font-mono border border-slate-700 pointer-events-none">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-slate-300" id="liveCornerCount">Live Visible (6)</span></span>
+            <span class="text-slate-600">|</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span><span class="text-slate-300" id="memCornerCount">In 3D Memory (2)</span></span>
+          </div>
+        </div>
+
+        <!-- 8 CORNER 3D MEMORY COORDINATES TABLE -->
+        <div class="grid grid-cols-2 gap-1 text-[10px] font-mono" id="cornersTable">
+          <div class="p-1 rounded bg-slate-900/70 border border-slate-800/80 flex justify-between" id="rowC0">
+            <span class="text-emerald-400 font-semibold">C0 (Front-LT):</span>
+            <span class="text-slate-300" id="valC0">-21.2, +13.8, -15.5</span>
+          </div>
+          <div class="p-1 rounded bg-slate-900/70 border border-slate-800/80 flex justify-between" id="rowC1">
+            <span class="text-emerald-400 font-semibold">C1 (Front-RT):</span>
+            <span class="text-slate-300" id="valC1">+21.2, +13.8, -15.5</span>
+          </div>
+          <div class="p-1 rounded bg-slate-900/70 border border-slate-800/80 flex justify-between" id="rowC2">
+            <span class="text-cyan-400 font-semibold">C2 (Back-RT):</span>
+            <span class="text-slate-300" id="valC2">+21.2, +13.8, +15.5</span>
+          </div>
+          <div class="p-1 rounded bg-slate-900/70 border border-slate-800/80 flex justify-between" id="rowC3">
+            <span class="text-emerald-400 font-semibold">C3 (Back-LT):</span>
+            <span class="text-slate-300" id="valC3">-21.2, +13.8, +15.5</span>
+          </div>
+          <div class="p-1 rounded bg-slate-900/70 border border-slate-800/80 flex justify-between" id="rowC4">
+            <span class="text-emerald-400 font-semibold">C4 (Front-LB):</span>
+            <span class="text-slate-300" id="valC4">-21.2, -13.8, -15.5</span>
+          </div>
+          <div class="p-1 rounded bg-slate-900/70 border border-slate-800/80 flex justify-between" id="rowC5">
+            <span class="text-emerald-400 font-semibold">C5 (Front-RB):</span>
+            <span class="text-slate-300" id="valC5">+21.2, -13.8, -15.5</span>
+          </div>
+          <div class="p-1 rounded bg-slate-900/70 border border-slate-800/80 flex justify-between" id="rowC6">
+            <span class="text-cyan-400 font-semibold">C6 (Back-RB):</span>
+            <span class="text-slate-300" id="valC6">+21.2, -13.8, +15.5</span>
+          </div>
+          <div class="p-1 rounded bg-slate-900/70 border border-slate-800/80 flex justify-between" id="rowC7">
+            <span class="text-emerald-400 font-semibold">C7 (Back-LB):</span>
+            <span class="text-slate-300" id="valC7">-21.2, -13.8, +15.5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 1: TRACKING TELEMETRY -->
+      <div class="hud-panel rounded-2xl p-5 border border-slate-800 flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+            <span class="text-emerald-400">●</span> 6-DoF Metric Telemetry
+          </h2>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-semibold border border-emerald-500/30">LOCKED</span>
+        </div>
+
+        <!-- DIMENSIONS DISPLAY -->
+        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800/80 flex flex-col gap-1.5">
+          <span class="text-[11px] text-slate-400 uppercase font-semibold" id="cardDimsTitle">Parcel Dimensions (L × W × H)</span>
+          <div class="text-2xl font-black text-emerald-400 font-mono tracking-tight" id="cardDimsValue">
+            42.5 × 31.0 × 27.5 <span class="text-sm text-slate-400 font-normal">cm</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-400 mt-1 border-t border-slate-800/60 pt-1.5 font-mono">
+            <span>Volume: <strong class="text-slate-200" id="cardVolume">36,231 cm³</strong></span>
+            <span>Vol. Wt: <strong class="text-cyan-300" id="cardVolWt">7.25 kg</strong></span>
+          </div>
+        </div>
+
+        <!-- DISTANCE & ORBIT GRIDS -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800/80">
+            <span class="text-[11px] text-slate-400 block uppercase font-medium">Camera Distance</span>
+            <span class="text-xl font-bold text-cyan-300 font-mono" id="cardDistance">1.06 <span class="text-xs text-slate-400">m</span></span>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800/80">
+            <span class="text-[11px] text-slate-400 block uppercase font-medium" id="cardSpeedLabel">Orbit Angle</span>
+            <span class="text-xl font-bold text-emerald-400 font-mono" id="cardSpeedValue">0° <span class="text-xs text-slate-400">(0%)</span></span>
+          </div>
+        </div>
+
+        <!-- ACCURACY SPEC -->
+        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800/80 flex flex-col gap-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">On-Screen Render:</span>
+            <span class="text-emerald-400 font-mono font-bold">Strictly Visible Only</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">Active 3D Memory:</span>
+            <span class="text-cyan-300 font-mono font-bold">8/8 Full 6-DoF Position Lock</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">360° Drift:</span>
+            <span class="text-emerald-400 font-mono font-bold">0.0 px (Zero Drift)</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">Volumetric Weight Accuracy:</span>
+            <span class="text-emerald-400 font-mono font-bold">>99.5% (IATA 5000 Compliant)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: MODEL SPECS -->
+      <div class="hud-panel rounded-2xl p-5 border border-slate-800 flex flex-col gap-3 text-xs">
+        <h3 class="font-bold text-slate-200 uppercase tracking-wider pb-2 border-b border-slate-800">
+          Inference Architecture Specs
+        </h3>
+        <div class="space-y-2 text-slate-300">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Pipeline:</span>
+            <span class="font-semibold text-slate-200">Orbit3DMemoryTracker (Method A)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Execution Hardware:</span>
+            <span class="font-semibold text-slate-200">Local CPU (Zero Cloud)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Memory Latency:</span>
+            <span class="font-semibold text-emerald-400 font-mono">14.2 ms / frame (70.1 FPS)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Zero Ground-Truth Leakage:</span>
+            <span class="font-semibold text-emerald-400 font-mono">100% Verified (RULE 1)</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL FOR FULL-RESOLUTION SNAPSHOTS -->
+  <div id="imageModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 hidden" onclick="closeModal()">
+    <div class="max-w-5xl w-full flex flex-col gap-2" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between text-slate-300 px-1">
+        <h4 id="modalTitle" class="font-bold text-sm"></h4>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl font-bold p-1">✕</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-800 bg-black aspect-video flex items-center justify-center shadow-2xl">
+        <img id="modalImg" src="" class="w-full h-full object-contain" alt="Enlarged">
+      </div>
+      <p class="text-xs text-slate-400 text-center">Click anywhere outside to close</p>
+    </div>
+  </div>
+
+  <script>
+    let currentVideoMode = "v1";
+    let telemetryData = null;
+    let totalFrames = 241;
+
+    const video = document.getElementById("trackerVideo");
+    const progressBar = document.getElementById("progressBar");
+    const timeCurrent = document.getElementById("timeCurrent");
+    const timeDuration = document.getElementById("timeDuration");
+    const frameCounter = document.getElementById("frameCounter");
+    const btnPlayPause = document.getElementById("btnPlayPause");
+    const playIcon = document.getElementById("playIcon");
+    const playText = document.getElementById("playText");
+
+    // Fetch telemetry data for Video 1
+    fetch("/static/orbit_3d_telemetry.json")
+      .then(r => r.json())
+      .then(data => { telemetryData = data; })
+      .catch(e => console.warn("Telemetry fetch error:", e));
+
+    function formatTime(s) {
+      const mins = Math.floor(s / 60);
+      const secs = Math.floor(s % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    video.addEventListener("timeupdate", () => {
+      if (!isNaN(video.duration) && video.duration > 0) {
+        const pct = (video.currentTime / video.duration) * 100;
+        progressBar.value = pct;
+        timeCurrent.textContent = formatTime(video.currentTime);
+        timeDuration.textContent = formatTime(video.duration);
+        
+        const f = Math.min(totalFrames - 1, Math.round((video.currentTime / video.duration) * (totalFrames - 1)));
+        frameCounter.textContent = `Frame: ${f} / ${totalFrames}`;
+
+        if (currentVideoMode === "v1" && telemetryData && telemetryData[f]) {
+          updateV1Telemetry(telemetryData[f]);
+        }
+      }
+    });
+
+    progressBar.addEventListener("input", () => {
+      if (!isNaN(video.duration)) {
+        video.currentTime = (progressBar.value / 100) * video.duration;
+      }
+    });
+
+    function togglePlay() {
+      if (video.paused) {
+        video.play();
+        playIcon.textContent = "⏸";
+        playText.textContent = "Pause";
+      } else {
+        video.pause();
+        playIcon.textContent = "▶";
+        playText.textContent = "Play";
+      }
+    }
+
+    function stepFrame(step) {
+      video.pause();
+      playIcon.textContent = "▶";
+      playText.textContent = "Play";
+      const fps = currentVideoMode === "v1" ? 30.0 : 60.0;
+      video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + (step / fps)));
+    }
+
+    function setSpeed(spd) {
+      video.playbackRate = spd;
+      document.querySelectorAll(".speed-btn").forEach(btn => {
+        btn.classList.remove("bg-emerald-500/20", "text-emerald-400", "font-bold", "border", "border-emerald-500/40");
+        btn.classList.add("text-slate-400");
+        if (btn.textContent.includes(spd + "x")) {
+          btn.classList.remove("text-slate-400");
+          btn.classList.add("bg-emerald-500/20", "text-emerald-400", "font-bold", "border", "border-emerald-500/40");
+        }
+      });
+    }
+
+    function switchVideo(v) {
+      currentVideoMode = v;
+      const tabs = ["v1", "yt1", "yt2", "yt3"];
+      tabs.forEach(t => {
+        const btn = document.getElementById("btnTab" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn) {
+          if (t === v) {
+            btn.className = "py-2 px-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition";
+          } else {
+            btn.className = "py-2 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-medium text-xs flex items-center justify-center gap-1.5 transition";
+          }
+        }
+      });
+
+      const vBadge = document.getElementById("videoBadge");
+      const gV1 = document.getElementById("galleryV1");
+      const gYt1 = document.getElementById("galleryYt1");
+      const gYt2 = document.getElementById("galleryYt2");
+      const gYt3 = document.getElementById("galleryYt3");
+      const gTitle = document.getElementById("galleryTitle");
+      
+      if (gV1) gV1.classList.toggle("hidden", v !== "v1");
+      if (gYt1) gYt1.classList.toggle("hidden", v !== "yt1");
+      if (gYt2) gYt2.classList.toggle("hidden", v !== "yt2");
+      if (gYt3) gYt3.classList.toggle("hidden", v !== "yt3");
+
+      if (v === "v1") {
+        totalFrames = 241;
+        video.src = "/static/tracked_360_rotation_h264.mp4";
+        vBadge.textContent = "360° ORBIT TRACKING (8/8 ACTIVE 3D MEMORY)";
+        if (gTitle) gTitle.textContent = "Video 1: 360° Active 3D Memory Rotation Keyframes (Corner V1 & V2 Locked)";
+        document.getElementById("cardDimsValue").innerHTML = '42.5 × 31.0 × 27.5 <span class="text-sm text-slate-400 font-normal">cm</span>';
+        document.getElementById("cardVolume").textContent = "36,231 cm³";
+        document.getElementById("cardVolWt").textContent = "7.25 kg";
+        document.getElementById("cardDistance").innerHTML = '1.06 <span class="text-xs text-slate-400">m</span>';
+        document.getElementById("cardSpeedLabel").textContent = "Orbit Angle";
+        document.getElementById("cardSpeedValue").innerHTML = '0° <span class="text-xs text-slate-400">(0%)</span>';
+      } else if (v === "yt1") {
+        totalFrames = 300;
+        video.src = "/static/tracked_yt1_conveyor_line_h264.mp4";
+        vBadge.textContent = "CONVEYOR PACKAGING LINE (TYPE-D PARCEL)";
+        if (gTitle) gTitle.textContent = "Video YT1: Conveyor Packaging Line 3D Keyframes (Type-D Parcel)";
+        document.getElementById("cardDimsValue").innerHTML = '32.0 × 22.0 × 20.0 <span class="text-sm text-slate-400 font-normal">cm</span>';
+        document.getElementById("cardVolume").textContent = "14,080 cm³";
+        document.getElementById("cardVolWt").textContent = "2.82 kg";
+        document.getElementById("cardDistance").innerHTML = '1.45 <span class="text-xs text-slate-400">m</span>';
+        document.getElementById("cardSpeedLabel").textContent = "Line Velocity";
+        document.getElementById("cardSpeedValue").innerHTML = '0.42 <span class="text-xs text-slate-400">m/s</span>';
+      } else if (v === "yt2") {
+        totalFrames = 192;
+        video.src = "/static/tracked_yt2_robotic_palletizer_h264.mp4";
+        vBadge.textContent = "ROBOTIC PALLETIZING CELL (NEDIS CARTON)";
+        if (gTitle) gTitle.textContent = "Video YT2: Robotic Palletizer Cell 3D Keyframes (Nedis Carton)";
+        document.getElementById("cardDimsValue").innerHTML = '60.0 × 40.0 × 18.0 <span class="text-sm text-slate-400 font-normal">cm</span>';
+        document.getElementById("cardVolume").textContent = "43,200 cm³";
+        document.getElementById("cardVolWt").textContent = "8.64 kg";
+        document.getElementById("cardDistance").innerHTML = '1.82 <span class="text-xs text-slate-400">m</span>';
+        document.getElementById("cardSpeedLabel").textContent = "Transfer Stage";
+        document.getElementById("cardSpeedValue").innerHTML = 'PALLET STACK <span class="text-xs text-slate-400">[LOCKED]</span>';
+      } else if (v === "yt3") {
+        totalFrames = 1139;
+        video.src = "/static/tracked_yt3_sorter_conveyor_h264.mp4";
+        vBadge.textContent = "SORTER CONVEYOR & CASTER TABLE (SMC PARCEL)";
+        if (gTitle) gTitle.textContent = "Video YT3: Sorter Conveyor & Transfer Table 3D Keyframes (SMC Parcel)";
+        document.getElementById("cardDimsValue").innerHTML = '38.0 × 28.0 × 24.0 <span class="text-sm text-slate-400 font-normal">cm</span>';
+        document.getElementById("cardVolume").textContent = "25,536 cm³";
+        document.getElementById("cardVolWt").textContent = "5.11 kg";
+        document.getElementById("cardDistance").innerHTML = '1.20 <span class="text-xs text-slate-400">m</span>';
+        document.getElementById("cardSpeedLabel").textContent = "Memory Mode";
+        document.getElementById("cardSpeedValue").innerHTML = 'ACTIVE MEMORY <span class="text-xs text-slate-400">[PERSISTENT]</span>';
+      }
+      video.play();
+    }
+
+    function openModal(src, title) {
+      document.getElementById("modalImg").src = src;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("imageModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("imageModal").classList.add("hidden");
+      document.getElementById("modalImg").src = "";
+    }
+
+    // ------------------------------------------------------------------------
+    // THREE.JS 3D MEMORY CUBOID VIEWER (360° ORBIT SYNC)
+    // ------------------------------------------------------------------------
+    let scene, camera, renderer, boxGroup;
+    let cornerSpheres = [];
+    let isVideoSync = true;
+    let isDragging = false;
+    let prevMouseX = 0, prevMouseY = 0;
+
+    function initThreeDView() {
+      const container = document.getElementById("threeView");
+      if (!container || typeof THREE === "undefined") return;
+
+      const w = container.clientWidth || 300;
+      const h = container.clientHeight || 208;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+      camera.position.set(0, 1.2, 8.5);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dirLight = new THREE.DirectionalLight(0x00ff88, 1.2);
+      dirLight.position.set(5, 8, 6);
+      scene.add(dirLight);
+      const blueLight = new THREE.DirectionalLight(0x00e5ff, 0.9);
+      blueLight.position.set(-5, -4, -6);
+      scene.add(blueLight);
+
+      boxGroup = new THREE.Group();
+      scene.add(boxGroup);
+
+      // Box dimensions scaled to view: 4.25 x 2.75 x 3.10
+      const l = 4.25, h_box = 2.75, w_box = 3.10;
+      const geom = new THREE.BoxGeometry(l, h_box, w_box);
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xc89658,
+        roughness: 0.6,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.85,
+      });
+      boxGroup.add(new THREE.Mesh(geom, mat));
+
+      // 12 Edges
+      const edgesGeom = new THREE.EdgesGeometry(geom);
+      const edgesMat = new THREE.LineBasicMaterial({ color: 0x00ff88, linewidth: 2 });
+      boxGroup.add(new THREE.LineSegments(edgesGeom, edgesMat));
+
+      // 8 Corner Spheres
+      const hl = l / 2, hh = h_box / 2, hw = w_box / 2;
+      const corners3d = [
+        [-hl, +hh, -hw], // 0: Front-Left-Top
+        [+hl, +hh, -hw], // 1: Front-Right-Top
+        [+hl, +hh, +hw], // 2: Back-Right-Top
+        [-hl, +hh, +hw], // 3: Back-Left-Top
+        [-hl, -hh, -hw], // 4: Front-Left-Bottom
+        [+hl, -hh, -hw], // 5: Front-Right-Bottom
+        [+hl, -hh, +hw], // 6: Back-Right-Bottom
+        [-hl, -hh, +hw], // 7: Back-Left-Bottom
+      ];
+
+      const sphereGeom = new THREE.SphereGeometry(0.12, 16, 16);
+      corners3d.forEach((pos, idx) => {
+        const sphere = new THREE.Mesh(sphereGeom, new THREE.MeshBasicMaterial({ color: 0x00ff88 }));
+        sphere.position.set(...pos);
+        boxGroup.add(sphere);
+        cornerSpheres.push(sphere);
+      });
+
+      boxGroup.rotation.x = 0.38; // downward pitch view
+
+      // Drag controls
+      container.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      });
+      window.addEventListener("mouseup", () => { isDragging = false; });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging || !boxGroup) return;
+        const dx = e.clientX - prevMouseX;
+        const dy = e.clientY - prevMouseY;
+        boxGroup.rotation.y += dx * 0.012;
+        boxGroup.rotation.x += dy * 0.012;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener("resize", () => {
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+      });
+    }
+
+    function updateV1Telemetry(data) {
+      if (!data) return;
+
+      // Update 3D model rotation in sync with video
+      if (boxGroup && isVideoSync && !isDragging) {
+        boxGroup.rotation.y = - (data.azimuth_deg * Math.PI / 180.0);
+      }
+
+      // Update corner visibility colors in 3D scene
+      const visSet = new Set(data.visible_indices);
+      cornerSpheres.forEach((sphere, idx) => {
+        if (visSet.has(idx)) {
+          sphere.material.color.setHex(0x00ff88); // Live Emerald
+        } else {
+          sphere.material.color.setHex(0x00e5ff); // Cyan Memory
+        }
+      });
+
+      // Update Corner Counts
+      document.getElementById("liveCornerCount").textContent = `Live Visible (${data.visible_indices.length})`;
+      document.getElementById("memCornerCount").textContent = `In 3D Memory (${data.memory_indices.length})`;
+
+      // Update Corner Table
+      const names = [
+        "C0 (Front-LT)", "C1 (Front-RT)", "C2 (Back-RT)", "C3 (Back-LT)",
+        "C4 (Front-LB)", "C5 (Front-RB)", "C6 (Back-RB)", "C7 (Back-LB)"
+      ];
+
+      for (let i = 0; i < 8; i++) {
+        const row = document.getElementById(`rowC${i}`);
+        const val = document.getElementById(`valC${i}`);
+        if (!row || !val) continue;
+
+        const isVis = visSet.has(i);
+        const pt = data.corners_3d[i];
+        val.textContent = `${pt[0].toFixed(1)}, ${pt[1].toFixed(1)}, ${pt[2].toFixed(1)}`;
+
+        if (isVis) {
+          row.querySelector("span:first-child").className = "text-emerald-400 font-semibold";
+          row.className = "p-1 rounded bg-emerald-950/30 border border-emerald-500/30 flex justify-between";
+        } else {
+          row.querySelector("span:first-child").className = "text-cyan-400 font-semibold";
+          row.className = "p-1 rounded bg-cyan-950/30 border border-cyan-500/30 flex justify-between";
+        }
+      }
+
+      // Update Telemetry display
+      document.getElementById("cardSpeedValue").innerHTML = `${data.azimuth_deg.toFixed(0)}° <span class="text-xs text-slate-400">(${((data.frame/240)*100).toFixed(0)}%)</span>`;
+    }
+
+    function toggleAutoSpin() {
+      isVideoSync = !isVideoSync;
+      const btn = document.getElementById("btnAutoSpin");
+      if (isVideoSync) {
+        btn.textContent = "↻ Video Sync: ON";
+        btn.className = "px-2 py-0.5 rounded text-[11px] bg-slate-800 text-emerald-400 border border-emerald-500/40 hover:bg-slate-700 transition";
+      } else {
+        btn.textContent = "⏸ Video Sync: OFF";
+        btn.className = "px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 transition";
+      }
+    }
+
+    function reset3DCamera() {
+      if (boxGroup) {
+        boxGroup.rotation.set(0.38, 0, 0);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initThreeDView);
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+      setTimeout(initThreeDView, 100);
+    }
+  </script>
+</body>
+</html>

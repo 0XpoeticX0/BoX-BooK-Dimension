@@ -1,0 +1,30 @@
+{
+  "n_val_videos": 400,
+  "elapsed_s": 7.19,
+  "mode_a_single_view_f4": {
+    "mean_2d_corner_err_norm": 0.0914,
+    "median_3d_reproj_rmse_px": 12.38,
+    "shape_ortho_max_err": 0.0,
+    "shape_valid_pct": 100.0,
+    "mean_rel_dim_ratio_err_pct": 39.79,
+    "ref_calibrated_dim_mae_cm": 2.27,
+    "ref_calibrated_vol_wt_mape_pct": 114.26,
+    "uncalibrated_category_prior_mae_cm": 4.34
+  },
+  "mode_b_multiview_f3_cand3": {
+    "total": 400,
+    "accepted": 381,
+    "rejected": 19,
+    "coverage_pct": 95.2,
+    "mae_a_LWH_cm": [
+      4.61,
+      4.23,
+      2.42
+    ],
+    "mean_mae_a_cm": 3.75,
+    "iou_accepted": 0.462,
+    "iou_rej_inclusive": 0.44,
+    "vol15_accepted_pct": 33.9,
+    "vol15_rej_inclusive_pct": 32.3
+  }
+}

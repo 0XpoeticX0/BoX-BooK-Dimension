@@ -1,0 +1,20 @@
+{
+  "bench": {
+    "split": "train",
+    "tag": "train_bench100",
+    "videos": 100,
+    "video_counts": {
+      "cereal_box": 100
+    },
+    "frames": 627,
+    "cpu_time_s": 6.76,
+    "throughput_fps": 92.68,
+    "throughput_vps": 14.78,
+    "rss_peak_mb": 850.1,
+    "disk_size_mb": 56.26,
+    "feature_file": "E:\\Compitation\\Objectron_Project\\feature_cache\\session_06\\train_bench100_features_fp16.dat"
+  },
+  "est_full_frames": 18226,
+  "est_full_disk_gb": 1.6,
+  "est_full_cpu_min": 3.28
+}

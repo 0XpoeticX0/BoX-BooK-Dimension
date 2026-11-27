@@ -1,0 +1,122 @@
+[
+  {
+    "session": 4,
+    "epoch": 0,
+    "train_loss": 2.1717,
+    "val_loss": 2.0693,
+    "val_pck": 0.8198,
+    "val_dist": 0.07754,
+    "best_val_dist": 0.07754,
+    "ep_s": 259.3
+  },
+  {
+    "session": 4,
+    "epoch": 1,
+    "train_loss": 2.0455,
+    "val_loss": 2.0418,
+    "val_pck": 0.8342,
+    "val_dist": 0.07595,
+    "best_val_dist": 0.07595,
+    "ep_s": 252.6
+  },
+  {
+    "session": 4,
+    "epoch": 2,
+    "train_loss": 1.9851,
+    "val_loss": 1.9877,
+    "val_pck": 0.8433,
+    "val_dist": 0.07302,
+    "best_val_dist": 0.07302,
+    "ep_s": 244.1
+  },
+  {
+    "session": 4,
+    "epoch": 3,
+    "train_loss": 1.9267,
+    "val_loss": 2.0012,
+    "val_pck": 0.8394,
+    "val_dist": 0.07351,
+    "best_val_dist": 0.07302,
+    "ep_s": 239.0
+  },
+  {
+    "session": 4,
+    "epoch": 4,
+    "train_loss": 1.8787,
+    "val_loss": 1.969,
+    "val_pck": 0.8429,
+    "val_dist": 0.0724,
+    "best_val_dist": 0.0724,
+    "ep_s": 245.1
+  },
+  {
+    "session": 4,
+    "epoch": 5,
+    "train_loss": 1.8436,
+    "val_loss": 1.9373,
+    "val_pck": 0.8512,
+    "val_dist": 0.07069,
+    "best_val_dist": 0.07069,
+    "ep_s": 241.3
+  },
+  {
+    "session": 4,
+    "epoch": 6,
+    "train_loss": 1.8058,
+    "val_loss": 1.9141,
+    "val_pck": 0.8569,
+    "val_dist": 0.06941,
+    "best_val_dist": 0.06941,
+    "ep_s": 235.7
+  },
+  {
+    "session": 4,
+    "epoch": 7,
+    "train_loss": 1.7818,
+    "val_loss": 1.9158,
+    "val_pck": 0.858,
+    "val_dist": 0.06962,
+    "best_val_dist": 0.06941,
+    "ep_s": 231.8
+  },
+  {
+    "session": 4,
+    "epoch": 8,
+    "train_loss": 1.7573,
+    "val_loss": 1.8921,
+    "val_pck": 0.8609,
+    "val_dist": 0.06856,
+    "best_val_dist": 0.06856,
+    "ep_s": 232.2
+  },
+  {
+    "session": 4,
+    "epoch": 9,
+    "train_loss": 1.7444,
+    "val_loss": 1.8889,
+    "val_pck": 0.8591,
+    "val_dist": 0.06852,
+    "best_val_dist": 0.06852,
+    "ep_s": 228.5
+  },
+  {
+    "session": 4,
+    "epoch": 10,
+    "train_loss": 1.7291,
+    "val_loss": 1.8896,
+    "val_pck": 0.8612,
+    "val_dist": 0.06847,
+    "best_val_dist": 0.06847,
+    "ep_s": 227.5
+  },
+  {
+    "session": 4,
+    "epoch": 11,
+    "train_loss": 1.7154,
+    "val_loss": 1.8822,
+    "val_pck": 0.8607,
+    "val_dist": 0.0682,
+    "best_val_dist": 0.0682,
+    "ep_s": 227.7
+  }
+]

@@ -1,0 +1,150 @@
+{
+  "generated_at": "2026-11-27T18:23:19Z",
+  "budget_conflict_notice": "GEMINI.md Rule 3 specifies <= 1 GPU-hour total training; user authorized 5 x 1h = 5h curriculum. Session 1 checkpoint remains preserved separately as <=1h compliant baseline.",
+  "sessions_validation_progression": [
+    {
+      "session": 2,
+      "train_videos": 564,
+      "new_videos": 500,
+      "replay_videos": 64,
+      "val_8corner_err_norm": 0.10487,
+      "val_cereal_mae_cm": 5.82,
+      "val_book_mae_cm": 3.66,
+      "val_overall_mae_cm": 4.76,
+      "val_3d_iou": 0.32,
+      "val_vol15_pct": 22.9,
+      "val_latency_ms": 9.32
+    },
+    {
+      "session": 3,
+      "train_videos": 689,
+      "new_videos": 500,
+      "replay_videos": 189,
+      "val_8corner_err_norm": 0.08233,
+      "val_cereal_mae_cm": 5.43,
+      "val_book_mae_cm": 3.12,
+      "val_overall_mae_cm": 4.32,
+      "val_3d_iou": 0.367,
+      "val_vol15_pct": 24.2,
+      "val_latency_ms": 10.12
+    },
+    {
+      "session": 4,
+      "train_videos": 1628,
+      "new_videos": 1251,
+      "replay_videos": 377,
+      "val_8corner_err_norm": 0.07257,
+      "val_cereal_mae_cm": 5.2,
+      "val_book_mae_cm": 2.85,
+      "val_overall_mae_cm": 4.07,
+      "val_3d_iou": 0.409,
+      "val_vol15_pct": 27.1,
+      "val_latency_ms": 8.58
+    },
+    {
+      "session": 5,
+      "train_videos": 2176,
+      "new_videos": 0,
+      "replay_videos": 2176,
+      "val_8corner_err_norm": 0.06926,
+      "val_cereal_mae_cm": 5.07,
+      "val_book_mae_cm": 2.76,
+      "val_overall_mae_cm": 3.96,
+      "val_3d_iou": 0.413,
+      "val_vol15_pct": 27.7,
+      "val_latency_ms": 8.35
+    }
+  ],
+  "final_untouched_test": {
+    "total_test_videos": 400,
+    "evaluated_videos": 386,
+    "rejected_videos": 14,
+    "learned_8corner_err_norm": 0.06893,
+    "classical_cv_corner_err_norm": 0.54583,
+    "per_corner_err_norm": [
+      0.06957,
+      0.07053,
+      0.06761,
+      0.06737,
+      0.0657,
+      0.06649,
+      0.07271,
+      0.0715
+    ],
+    "overall": {
+      "count": 386,
+      "method_a_mae_LWH_cm": [
+        5.69,
+        4.71,
+        2.66
+      ],
+      "method_a_mean_mae_cm": 4.35,
+      "method_a_mean_3d_iou": 0.411,
+      "method_a_vol15_pct": 29.5,
+      "method_a_time_s": 0.0007,
+      "method_b_mae_LWH_cm": [
+        10.66,
+        5.3,
+        1.97
+      ],
+      "method_b_vol15_pct": 31.1,
+      "method_b_time_s": 0.0003
+    },
+    "cereal_box": {
+      "count": 200,
+      "method_a_mae_LWH_cm": [
+        6.27,
+        5.81,
+        3.59
+      ],
+      "method_a_mean_mae_cm": 5.23,
+      "method_a_mean_3d_iou": 0.443,
+      "method_a_vol15_pct": 38.0,
+      "method_a_time_s": 0.0007,
+      "method_b_mae_LWH_cm": [
+        2.95,
+        1.89,
+        2.73
+      ],
+      "method_b_vol15_pct": 38.0,
+      "method_b_time_s": 0.0003
+    },
+    "book": {
+      "count": 186,
+      "method_a_mae_LWH_cm": [
+        5.07,
+        3.52,
+        1.66
+      ],
+      "method_a_mean_mae_cm": 3.42,
+      "method_a_mean_3d_iou": 0.376,
+      "method_a_vol15_pct": 20.4,
+      "method_a_time_s": 0.0007,
+      "method_b_mae_LWH_cm": [
+        18.95,
+        8.97,
+        1.15
+      ],
+      "method_b_vol15_pct": 23.7,
+      "method_b_time_s": 0.0003
+    },
+    "a6_quality_gate": {
+      "trunc_total": 445,
+      "trunc_rejected": 73,
+      "vis_total": 2617,
+      "vis_false_rejected": 0,
+      "trunc_reject_pct": 16.4,
+      "false_reject_pct": 0.0
+    },
+    "mean_inference_ms": 8.59
+  },
+  "exports": {
+    "exported_at": "2026-11-27T17:58:28Z",
+    "best_checkpoint": "E:\\Compitation\\Objectron_Project\\checkpoints\\session_05\\best_checkpoint.pt",
+    "pt_model": "E:\\Compitation\\Objectron_Project\\exported_models\\boxcornernet_session5_best.pt",
+    "torchscript_model": "E:\\Compitation\\Objectron_Project\\exported_models\\boxcornernet_session5_torchscript.pt",
+    "onnx_model": "E:\\Compitation\\Objectron_Project\\exported_models\\boxcornernet_session5_best.onnx",
+    "onnx_parity_max_diff": null,
+    "use_spatial_grid": false
+  }
+}

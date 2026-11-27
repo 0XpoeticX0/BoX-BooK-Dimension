@@ -1,0 +1,446 @@
+{
+  "excluded_count": 49,
+  "excluded_reason_counts": {
+    "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=2)": 2,
+    "ALL_FRAMES_LT2_INFAME_CORNERS(max=1,n_obj=8)": 2,
+    "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=4)": 3,
+    "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)": 10,
+    "MISSING_ANNOTATION_JSON": 28,
+    "NO_VALID_ANNOTATED_FRAMES": 4
+  },
+  "excluded_category_counts": {
+    "cereal_box": 13,
+    "book": 36
+  },
+  "excluded_videos": [
+    {
+      "id": "cereal_box/batch-23/40",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=2)"
+    },
+    {
+      "id": "cereal_box/batch-23/30",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=2)"
+    },
+    {
+      "id": "cereal_box/batch-23/3",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=1,n_obj=8)"
+    },
+    {
+      "id": "cereal_box/batch-23/14",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=4)"
+    },
+    {
+      "id": "cereal_box/batch-1/28",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "cereal_box/batch-23/29",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "cereal_box/batch-8/49",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "cereal_box/batch-23/13",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "cereal_box/batch-19/19",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "cereal_box/batch-13/45",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "cereal_box/batch-23/17",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "cereal_box/batch-18/42",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=1,n_obj=8)"
+    },
+    {
+      "id": "cereal_box/batch-9/28",
+      "category": "cereal_box",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "book/batch-3/0",
+      "category": "book",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=4)"
+    },
+    {
+      "id": "book/batch-44/6",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-46/33",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-46/39",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-47/46",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-49/2",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-50/47",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-7/2",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-8/25",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-8/9",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-5/45",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-8/8",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-45/18",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-8/23",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-5/1",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-9/37",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-5/9",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-5/7",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-48/37",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-30/13",
+      "category": "book",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=4)"
+    },
+    {
+      "id": "book/batch-6/13",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-47/28",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-5/47",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-47/21",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-8/22",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-48/34",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-48/23",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-46/48",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-6/41",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-6/34",
+      "category": "book",
+      "reason": "MISSING_ANNOTATION_JSON"
+    },
+    {
+      "id": "book/batch-3/8",
+      "category": "book",
+      "reason": "NO_VALID_ANNOTATED_FRAMES"
+    },
+    {
+      "id": "book/batch-3/12",
+      "category": "book",
+      "reason": "NO_VALID_ANNOTATED_FRAMES"
+    },
+    {
+      "id": "book/batch-11/20",
+      "category": "book",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "book/batch-33/0",
+      "category": "book",
+      "reason": "ALL_FRAMES_LT2_INFAME_CORNERS(max=0,n_obj=8)"
+    },
+    {
+      "id": "book/batch-2/3",
+      "category": "book",
+      "reason": "NO_VALID_ANNOTATED_FRAMES"
+    },
+    {
+      "id": "book/batch-3/17",
+      "category": "book",
+      "reason": "NO_VALID_ANNOTATED_FRAMES"
+    }
+  ],
+  "cached_train_videos": 2458,
+  "cached_train_frames": 17979,
+  "sampler_epoch_frame_draws": {
+    "cereal_box": 9027,
+    "book": 8952
+  },
+  "sampler_epoch_unique_videos_hit": 2455,
+  "sampler_epoch_unique_vids_by_cat": {
+    "book": 1380,
+    "cereal_box": 1075
+  },
+  "val_roc_sweep": [
+    {
+      "thr": 0.3,
+      "frame_trunc_recall_pct": 55.75,
+      "frame_false_rej_pct": 0.96,
+      "frame_precision_pct": 90.43
+    },
+    {
+      "thr": 0.5,
+      "frame_trunc_recall_pct": 61.65,
+      "frame_false_rej_pct": 1.39,
+      "frame_precision_pct": 87.82
+    },
+    {
+      "thr": 0.65,
+      "frame_trunc_recall_pct": 64.9,
+      "frame_false_rej_pct": 1.77,
+      "frame_precision_pct": 85.6
+    },
+    {
+      "thr": 0.7,
+      "frame_trunc_recall_pct": 67.55,
+      "frame_false_rej_pct": 1.92,
+      "frame_precision_pct": 85.13
+    },
+    {
+      "thr": 0.75,
+      "frame_trunc_recall_pct": 69.62,
+      "frame_false_rej_pct": 2.4,
+      "frame_precision_pct": 82.52
+    },
+    {
+      "thr": 0.8,
+      "frame_trunc_recall_pct": 70.8,
+      "frame_false_rej_pct": 2.83,
+      "frame_precision_pct": 80.27
+    },
+    {
+      "thr": 0.85,
+      "frame_trunc_recall_pct": 73.75,
+      "frame_false_rej_pct": 3.21,
+      "frame_precision_pct": 78.86
+    },
+    {
+      "thr": 0.88,
+      "frame_trunc_recall_pct": 75.81,
+      "frame_false_rej_pct": 3.88,
+      "frame_precision_pct": 76.04
+    },
+    {
+      "thr": 0.9,
+      "frame_trunc_recall_pct": 77.29,
+      "frame_false_rej_pct": 4.27,
+      "frame_precision_pct": 74.64
+    },
+    {
+      "thr": 0.92,
+      "frame_trunc_recall_pct": 78.76,
+      "frame_false_rej_pct": 4.79,
+      "frame_precision_pct": 72.75
+    },
+    {
+      "thr": 0.94,
+      "frame_trunc_recall_pct": 80.24,
+      "frame_false_rej_pct": 5.7,
+      "frame_precision_pct": 69.57
+    },
+    {
+      "thr": 0.96,
+      "frame_trunc_recall_pct": 81.12,
+      "frame_false_rej_pct": 6.62,
+      "frame_precision_pct": 66.59
+    },
+    {
+      "thr": 0.98,
+      "frame_trunc_recall_pct": 83.19,
+      "frame_false_rej_pct": 8.96,
+      "frame_precision_pct": 60.13
+    }
+  ],
+  "mobilenet_features_blocks": [
+    {
+      "idx": 0,
+      "type": "Conv2dNormActivation",
+      "params": 464
+    },
+    {
+      "idx": 1,
+      "type": "InvertedResidual",
+      "params": 464
+    },
+    {
+      "idx": 2,
+      "type": "InvertedResidual",
+      "params": 3440
+    },
+    {
+      "idx": 3,
+      "type": "InvertedResidual",
+      "params": 4440
+    },
+    {
+      "idx": 4,
+      "type": "InvertedResidual",
+      "params": 10328
+    },
+    {
+      "idx": 5,
+      "type": "InvertedResidual",
+      "params": 20992
+    },
+    {
+      "idx": 6,
+      "type": "InvertedResidual",
+      "params": 20992
+    },
+    {
+      "idx": 7,
+      "type": "InvertedResidual",
+      "params": 32080
+    },
+    {
+      "idx": 8,
+      "type": "InvertedResidual",
+      "params": 34760
+    },
+    {
+      "idx": 9,
+      "type": "InvertedResidual",
+      "params": 31992
+    },
+    {
+      "idx": 10,
+      "type": "InvertedResidual",
+      "params": 31992
+    },
+    {
+      "idx": 11,
+      "type": "InvertedResidual",
+      "params": 214424
+    },
+    {
+      "idx": 12,
+      "type": "InvertedResidual",
+      "params": 386120
+    },
+    {
+      "idx": 13,
+      "type": "InvertedResidual",
+      "params": 429224
+    },
+    {
+      "idx": 14,
+      "type": "InvertedResidual",
+      "params": 797360
+    },
+    {
+      "idx": 15,
+      "type": "InvertedResidual",
+      "params": 797360
+    },
+    {
+      "idx": 16,
+      "type": "Conv2dNormActivation",
+      "params": 155520
+    }
+  ],
+  "end_to_end_cpu_latency_ms": {
+    "s5_per_frame_mean": 17.82,
+    "s6_per_frame_mean": 19.21,
+    "s5_per_video_mean": 112.73,
+    "s6_per_video_mean": 137.78
+  }
+}

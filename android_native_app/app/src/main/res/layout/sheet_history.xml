@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#131720"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Measurement History" android:textColor="#F8FAFC" android:textSize="18sp" android:textStyle="bold" />
+        <Button android:id="@+id/btnClearHistory" android:layout_width="wrap_content" android:layout_height="36dp" android:backgroundTint="#1E293B" android:text="Clear" android:textColor="#FB7185" android:textAllCaps="false" android:textSize="12sp" />
+    </LinearLayout>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="260dp" android:layout_marginTop="10dp">
+        <LinearLayout android:id="@+id/historyContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,25 @@
+{
+  "onnx_path": "E:\\Compitation\\Objectron_Project\\exported_models\\boxcornernet_session6_spatial.onnx",
+  "torchscript_path": "E:\\Compitation\\Objectron_Project\\exported_models\\boxcornernet_session6_spatial_ts.pt",
+  "android_onnx_path": "E:\\Compitation\\android_native_app\\app\\src\\main\\assets\\models\\boxcornernet_session6_spatial.onnx",
+  "onnx_size_bytes": 17383263,
+  "parity_backend": "torchscript (onnxruntime blocked by numpy 2.4 ABI)",
+  "input_shape": [
+    1,
+    3,
+    224,
+    224
+  ],
+  "outputs": [
+    "corners [1,8,2]",
+    "vis_probs [1,8]",
+    "cat_logits [1,2]",
+    "box_prob [1,1]"
+  ],
+  "samples_tested": 8,
+  "max_abs_diff_corners": 0.0,
+  "max_abs_diff_vis_probs": 0.0,
+  "max_abs_diff_cat_logits": 0.0,
+  "max_abs_diff_box_prob": 0.0,
+  "parity_passed": true
+}

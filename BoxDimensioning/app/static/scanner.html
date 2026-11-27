@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BoxDim AI — Candidate 3 Smartphone 3D Scanner</title>
+  <script src="/tailwind.js"></script>
+  <style>
+    body { background: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
+    .hud-card { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(56, 189, 248, 0.22); backdrop-filter: blur(10px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-950/90">
+    <div>
+      <h1 class="text-base font-bold text-cyan-400">BoxDim AI · Candidate 3</h1>
+      <p class="text-[11px] text-slate-400">Session 6 Spatial DSNT + Phase 1 Geometry (min_views=2)</p>
+    </div>
+    <a href="/mobile" class="text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700">Live HUD</a>
+  </header>
+
+  <main class="flex-1 p-3 max-w-lg w-full mx-auto space-y-3">
+    <!-- Camera + Wireframe Canvas -->
+    <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-black aspect-[4/3]">
+      <video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+      <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+      <div id="guidancePill" class="absolute top-2 left-2 right-2 px-3 py-1.5 rounded-lg bg-slate-950/80 border border-cyan-500/30 text-xs text-cyan-200">
+        Step 1: Aim rear camera at a book or cereal box and capture 2–4 viewpoints.
+      </div>
+    </div>
+
+    <!-- Capture & Upload Controls -->
+    <div class="grid grid-cols-3 gap-2">
+      <button id="btnStartCam" class="py-2.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">
+        Start Camera
+      </button>
+      <button id="btnCaptureView" class="py-2.5 px-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white">
+        Capture View (<span id="viewCount">0</span>)
+      </button>
+      <button id="btnMeasure" class="py-2.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white disabled:opacity-40" disabled>
+        Measure 3D
+      </button>
+    </div>
+
+    <div class="flex items-center justify-between gap-2">
+      <label class="flex-1 text-center py-2 px-3 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300 cursor-pointer hover:bg-slate-800">
+        Upload Multi-View Photos
+        <input id="fileInput" type="file" accept="image/*" multiple class="hidden" />
+      </label>
+      <button id="btnReset" class="py-2 px-3 rounded-lg bg-slate-900 border border-slate-700 text-xs text-rose-300 hover:bg-slate-800">
+        Reset
+      </button>
+    </div>
+
+    <!-- Frame Quality Strip -->
+    <div id="framesStrip" class="hud-card rounded-xl p-3 space-y-1.5">
+      <div class="flex justify-between text-xs text-slate-400">
+        <span>Captured Viewpoints</span>
+        <span id="validSummary">0 valid / 0 total</span>
+      </div>
+      <div id="frameList" class="text-xs text-slate-400">No viewpoints captured yet.</div>
+    </div>
+
+    <!-- Measurement Result Card (F6) -->
+    <div id="resultCard" class="hud-card rounded-xl p-3 space-y-2 hidden">
+      <div class="flex items-center justify-between">
+        <span id="resStatus" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">OK</span>
+        <span id="resLatency" class="text-[11px] text-slate-400">0 ms</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center pt-1">
+        <div class="bg-slate-900/90 rounded-lg p-2">
+          <div class="text-[10px] text-slate-400 uppercase">Length</div>
+          <div id="resL" class="text-base font-bold text-white">--</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-lg p-2">
+          <div class="text-[10px] text-slate-400 uppercase">Width</div>
+          <div id="resW" class="text-base font-bold text-white">--</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-lg p-2">
+          <div class="text-[10px] text-slate-400 uppercase">Height</div>
+          <div id="resH" class="text-base font-bold text-white">--</div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between bg-slate-900/90 rounded-lg px-3 py-2">
+        <div>
+          <div class="text-[10px] text-cyan-400 uppercase">Volumetric Weight (L×W×H / 5000)</div>
+          <div id="resVol" class="text-sm font-bold text-cyan-300">-- kg</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] text-slate-400 uppercase">Category</div>
+          <div id="resCat" class="text-xs font-semibold text-slate-200">--</div>
+        </div>
+      </div>
+      <div id="resWarnings" class="text-xs text-amber-300 space-y-0.5"></div>
+      <button id="btnExportJson" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700">
+        Export Measurement JSON
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const video = document.getElementById("camVideo");
+    const canvas = document.getElementById("overlayCanvas");
+    const ctx = canvas.getContext("2d");
+    const guidancePill = document.getElementById("guidancePill");
+    const viewCountEl = document.getElementById("viewCount");
+    const validSummaryEl = document.getElementById("validSummary");
+    const frameListEl = document.getElementById("frameList");
+    const btnMeasure = document.getElementById("btnMeasure");
+    const resultCard = document.getElementById("resultCard");
+
+    let capturedBlobs = [];
+    let frameMeta = [];
+    let lastMeasurementJson = null;
+
+    document.getElementById("btnStartCam").onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        guidancePill.textContent = "Camera active. Capture View 1, then move 15–30° around the object.";
+      } catch (err) {
+        guidancePill.textContent = "Camera unavailable in this browser (" + err.message + "). Use Upload Multi-View Photos.";
+      }
+    };
+
+    async function inspectAndAddBlob(blob, label) {
+      const fd = new FormData();
+      fd.append("file", blob, label + ".jpg");
+      const resp = await fetch("/api/candidate3/frame", { method: "POST", body: fd });
+      const info = await resp.json();
+      capturedBlobs.push(blob);
+      frameMeta.push({ label, info });
+      if (info.ok && info.corners_2d) {
+        drawWireframe(info.corners_2d, [
+          [0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]
+        ], info.is_blurry ? "#f43f5e" : "#22d3ee");
+      }
+      renderFrameList();
+    }
+
+    function drawWireframe(corners, edges, color) {
+      canvas.width = canvas.clientWidth || 640;
+      canvas.height = canvas.clientHeight || 480;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      for (const [i, j] of edges) {
+        if (!corners[i] || !corners[j]) continue;
+        ctx.beginPath();
+        ctx.moveTo(corners[i][0] * canvas.width, corners[i][1] * canvas.height);
+        ctx.lineTo(corners[j][0] * canvas.width, corners[j][1] * canvas.height);
+        ctx.stroke();
+      }
+    }
+
+    function renderFrameList() {
+      viewCountEl.textContent = capturedBlobs.length;
+      const validCnt = frameMeta.filter(f => f.info.ok && !f.info.is_blurry && !f.info.is_border_truncated).length;
+      validSummaryEl.textContent = `${validCnt} valid / ${frameMeta.length} total`;
+      btnMeasure.disabled = capturedBlobs.length < 2;
+      if (validCnt < 2) {
+        guidancePill.textContent = `Need at least 2 sharp non-truncated views (${validCnt}/2 valid). Move around object and capture another angle.`;
+      } else {
+        guidancePill.textContent = `${validCnt} valid viewpoints ready! Capture more angles or tap Measure 3D.`;
+      }
+      frameListEl.innerHTML = frameMeta.map((f, idx) => {
+        const tag = f.info.is_blurry ? "BLURRY" : (f.info.is_border_truncated ? "TRUNCATED" : "SHARP OK");
+        const cls = tag === "SHARP OK" ? "text-emerald-400" : "text-amber-400";
+        return `<div class="flex justify-between py-0.5 border-b border-slate-800/70">
+          <span>View ${idx + 1} (${f.info.category || "?"})</span>
+          <span class="${cls} font-semibold">${tag} · blur=${f.info.blur_var}</span>
+        </div>`;
+      }).join("");
+    }
+
+    document.getElementById("btnCaptureView").onclick = async () => {
+      if (!video.videoWidth) {
+        guidancePill.textContent = "Start camera first or upload multi-view photos below.";
+        return;
+      }
+      const off = document.createElement("canvas");
+      off.width = video.videoWidth;
+      off.height = video.videoHeight;
+      off.getContext("2d").drawImage(video, 0, 0);
+      const blob = await new Promise(res => off.toBlob(res, "image/jpeg", 0.9));
+      await inspectAndAddBlob(blob, `view_${capturedBlobs.length + 1}`);
+    };
+
+    document.getElementById("fileInput").onchange = async (e) => {
+      for (const file of e.target.files) {
+        await inspectAndAddBlob(file, file.name);
+      }
+    };
+
+    document.getElementById("btnMeasure").onclick = async () => {
+      const fd = new FormData();
+      capturedBlobs.forEach((b, i) => fd.append("files", b, `view_${i + 1}.jpg`));
+      const resp = await fetch("/api/candidate3/measure", { method: "POST", body: fd });
+      const data = await resp.json();
+      lastMeasurementJson = data;
+      resultCard.classList.remove("hidden");
+      document.getElementById("resLatency").textContent = `${data.e2e_latency_ms || 0} ms`;
+      const stEl = document.getElementById("resStatus");
+      if (data.status === "OK") {
+        stEl.textContent = "MEASUREMENT OK";
+        stEl.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300";
+        document.getElementById("resL").textContent = data.dimensions_cm.length.toFixed(1) + " cm";
+        document.getElementById("resW").textContent = data.dimensions_cm.width.toFixed(1) + " cm";
+        document.getElementById("resH").textContent = data.dimensions_cm.height.toFixed(1) + " cm";
+        document.getElementById("resVol").textContent = data.volumetric_weight_kg.toFixed(3) + " kg";
+        document.getElementById("resCat").textContent = data.category;
+        document.getElementById("resWarnings").innerHTML = (data.quality?.warnings || []).map(w => `<div>⚠ ${w}</div>`).join("");
+        if (data.wireframe_2d_norm && data.edges_12) {
+          drawWireframe(data.wireframe_2d_norm, data.edges_12, "#10b981");
+        }
+      } else {
+        stEl.textContent = "REJECTED";
+        stEl.className = "text-xs font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300";
+        document.getElementById("resL").textContent = "--";
+        document.getElementById("resW").textContent = "--";
+        document.getElementById("resH").textContent = "--";
+        document.getElementById("resVol").textContent = "-- kg";
+        document.getElementById("resCat").textContent = "--";
+        document.getElementById("resWarnings").innerHTML = `<div class="text-rose-300">✖ ${data.rejection_reason}</div>`;
+      }
+    };
+
+    document.getElementById("btnReset").onclick = () => {
+      capturedBlobs = [];
+      frameMeta = [];
+      lastMeasurementJson = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      resultCard.classList.add("hidden");
+      frameListEl.textContent = "No viewpoints captured yet.";
+      viewCountEl.textContent = "0";
+      validSummaryEl.textContent = "0 valid / 0 total";
+      btnMeasure.disabled = true;
+    };
+
+    document.getElementById("btnExportJson").onclick = () => {
+      if (!lastMeasurementJson) return;
+      const blob = new Blob([JSON.stringify(lastMeasurementJson, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "box_measurement_candidate3.json";
+      a.click();
+    };
+  </script>
+</body>
+</html>

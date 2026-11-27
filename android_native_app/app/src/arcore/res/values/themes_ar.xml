@@ -1,0 +1,17 @@
+<resources>
+    <style name="Theme.MeasureAR" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#2563EB</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">#F7F6F2</item>
+        <item name="colorOnSurface">#1E242B</item>
+        <item name="android:statusBarColor">#1AFFFFFF</item>
+        <item name="android:navigationBarColor">#F7F6F2</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.MeasureAR.Fullscreen" parent="Theme.MeasureAR">
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>

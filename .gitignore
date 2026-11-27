@@ -1,0 +1,52 @@
+# Build & IDE artifacts
+**/build/
+**/.gradle/
+**/.dart_tool/
+**/.idea/
+**/node_modules/
+**/.venv/
+**/venv/
+*.iml
+local.properties
+.DS_Store
+Thumbs.db
+
+# Python caches
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+*.pyo
+
+# Large binaries, APKs, archives, and raw datasets (>50MB / GitHub 100MB limit)
+*.apk
+*.aab
+*.zip
+*.tar
+*.gz
+*.pth
+*.pt
+*.dat
+*.bin
+*.mp4
+*.avi
+
+# Large dataset / training caches / visualizations / unrelated folders
+Objectron_Project/processed_data/
+Objectron_Project/feature_cache/
+Objectron_Project/yolo_book_cereal_ds/
+Objectron_Project/checkpoints/
+Objectron_Project/visualizations/
+Objectron_Project/test_results/
+Objectron_Project/validation_results/
+Objectron_Project/recovery/
+Objectron_Project/dataset_manifest/
+checkpoints/
+BoxDimensioning/checkpoints/
+outputs/
+data/
+sample_frames/
+ChatMe/
+TrueDeed/
+/*.jpg
+/*.png
+/*.js

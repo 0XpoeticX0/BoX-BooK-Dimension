@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.BoxDimAI" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#06090e</item>
+        <item name="android:navigationBarColor">#06090e</item>
+    </style>
+    <style name="Theme.BoxDimAI.Fullscreen" parent="Theme.BoxDimAI">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>

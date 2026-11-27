@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-11-26T19:27:25Z",
+  "dataset": {
+    "train_videos": 256,
+    "val_videos": 44,
+    "test_videos": 100,
+    "train_images": 1018,
+    "val_images": 176
+  },
+  "model": {
+    "architecture": "MobileNetV3-Large (pretrained ImageNet) -> BoxCornerNet",
+    "epochs_completed": 21,
+    "best_epoch": 20,
+    "best_val_dist_norm": 0.14602125311891237,
+    "onnx_parity_max_diff": 3.5762786865234375e-07
+  },
+  "acceptance_criteria": {
+    "A1_calib_rms_px": {
+      "value": 0.4087,
+      "pass": true
+    },
+    "A2_method_a_mae_cm": [
+      8.2,
+      3.92,
+      2.95
+    ],
+    "A3_vol15_pct": 12.1,
+    "A4_mean_3d_iou": 0.209,
+    "A5_method_b_mae_cm": [
+      9.32,
+      8.33,
+      1.96
+    ],
+    "A6_trunc_reject_pct": 21.3,
+    "A6_false_reject_pct": 0.0,
+    "A7_latency_s": 0.0014
+  },
+  "per_category": {
+    "cereal_box": {
+      "count": 50,
+      "learned_corner_err_norm": 0.1294,
+      "classical_corner_err_norm": 0.5093,
+      "method_a_mae_L_W_H_cm": [
+        7.02,
+        3.65,
+        3.59
+      ],
+      "method_a_mean_3d_iou": 0.251,
+      "method_a_vol15_pct": 10.0
+    },
+    "book": {
+      "count": 41,
+      "learned_corner_err_norm": 0.1418,
+      "classical_corner_err_norm": 0.5679,
+      "method_a_mae_L_W_H_cm": [
+        9.65,
+        4.24,
+        2.18
+      ],
+      "method_a_mean_3d_iou": 0.158,
+      "method_a_vol15_pct": 14.6
+    }
+  },
+  "rejected_test_videos": 9,
+  "artifacts": {
+    "best_checkpoint": "/content/drive/MyDrive/Objectron_Project/best_model/best_checkpoint.pt",
+    "exported_pt": "/content/drive/MyDrive/Objectron_Project/exported_models/boxcornernet_best.pt",
+    "exported_onnx": "/content/drive/MyDrive/Objectron_Project/exported_models/boxcornernet_best.onnx",
+    "manifest": "/content/drive/MyDrive/Objectron_Project/dataset_manifest/dataset_manifest.json",
+    "training_history": "/content/drive/MyDrive/Objectron_Project/training_logs/training_history.json",
+    "test_results": "/content/drive/MyDrive/Objectron_Project/test_results/test_results_all.json"
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "generated_at": "2026-11-27T18:34:03Z",
+  "validation_videos": 400,
+  "checkpoint_preserved": "E:\\Compitation\\Objectron_Project\\checkpoints\\session_05\\best_checkpoint.pt",
+  "best_gate_params": {
+    "conf_thr": 0.92,
+    "border": 0.015,
+    "frame_trunc_pct": 87.91,
+    "frame_false_pct": 9.44
+  },
+  "roc_curve": [
+    {
+      "conf_thr": 0.5,
+      "border": 0.015,
+      "frame_trunc_pct": 61.95,
+      "frame_false_pct": 0.67
+    },
+    {
+      "conf_thr": 0.5,
+      "border": 0.025,
+      "frame_trunc_pct": 62.24,
+      "frame_false_pct": 0.72
+    },
+    {
+      "conf_thr": 0.65,
+      "border": 0.015,
+      "frame_trunc_pct": 70.5,
+      "frame_false_pct": 1.44
+    },
+    {
+      "conf_thr": 0.65,
+      "border": 0.025,
+      "frame_trunc_pct": 70.8,
+      "frame_false_pct": 1.44
+    },
+    {
+      "conf_thr": 0.75,
+      "border": 0.015,
+      "frame_trunc_pct": 76.99,
+      "frame_false_pct": 2.3
+    },
+    {
+      "conf_thr": 0.75,
+      "border": 0.025,
+      "frame_trunc_pct": 76.99,
+      "frame_false_pct": 2.3
+    },
+    {
+      "conf_thr": 0.85,
+      "border": 0.015,
+      "frame_trunc_pct": 82.89,
+      "frame_false_pct": 4.6
+    },
+    {
+      "conf_thr": 0.85,
+      "border": 0.025,
+      "frame_trunc_pct": 82.89,
+      "frame_false_pct": 4.6
+    },
+    {
+      "conf_thr": 0.88,
+      "border": 0.015,
+      "frame_trunc_pct": 84.96,
+      "frame_false_pct": 6.38
+    },
+    {
+      "conf_thr": 0.88,
+      "border": 0.025,
+      "frame_trunc_pct": 84.96,
+      "frame_false_pct": 6.38
+    },
+    {
+      "conf_thr": 0.9,
+      "border": 0.015,
+      "frame_trunc_pct": 86.43,
+      "frame_false_pct": 8.1
+    },
+    {
+      "conf_thr": 0.9,
+      "border": 0.025,
+      "frame_trunc_pct": 86.43,
+      "frame_false_pct": 8.1
+    },
+    {
+      "conf_thr": 0.91,
+      "border": 0.015,
+      "frame_trunc_pct": 87.32,
+      "frame_false_pct": 8.77
+    },
+    {
+      "conf_thr": 0.91,
+      "border": 0.025,
+      "frame_trunc_pct": 87.32,
+      "frame_false_pct": 8.77
+    },
+    {
+      "conf_thr": 0.92,
+      "border": 0.015,
+      "frame_trunc_pct": 87.91,
+      "frame_false_pct": 9.44
+    },
+    {
+      "conf_thr": 0.92,
+      "border": 0.025,
+      "frame_trunc_pct": 87.91,
+      "frame_false_pct": 9.44
+    },
+    {
+      "conf_thr": 0.94,
+      "border": 0.015,
+      "frame_trunc_pct": 89.68,
+      "frame_false_pct": 11.98
+    },
+    {
+      "conf_thr": 0.94,
+      "border": 0.025,
+      "frame_trunc_pct": 89.68,
+      "frame_false_pct": 11.98
+    }
+  ],
+  "baseline_s5": {
+    "overall": {
+      "total": 400,
+      "accepted": 379,
+      "rejected": 21,
+      "method_a_mae_LWH_cm": [
+        5.09,
+        4.18,
+        2.62
+      ],
+      "method_a_mean_mae_cm": 3.96,
+      "method_a_iou_accepted": 0.413,
+      "method_a_iou_rej_inclusive": 0.391,
+      "method_a_vol15_accepted_pct": 27.7,
+      "method_a_vol15_rej_inclusive_pct": 26.2,
+      "method_b_mae_LWH_cm": [
+        13.3,
+        7.23,
+        2.35
+      ],
+      "method_b_mean_mae_cm": 7.63,
+      "method_b_vol15_accepted_pct": 34.0
+    },
+    "cereal_box": {
+      "total": 200,
+      "accepted": 197,
+      "rejected": 3,
+      "method_a_mae_LWH_cm": [
+        6.16,
+        5.57,
+        3.49
+      ],
+      "method_a_mean_mae_cm": 5.07,
+      "method_a_iou_accepted": 0.428,
+      "method_a_iou_rej_inclusive": 0.422,
+      "method_a_vol15_accepted_pct": 29.9,
+      "method_a_vol15_rej_inclusive_pct": 29.5,
+      "method_b_mae_LWH_cm": [
+        3.42,
+        2.87,
+        3.11
+      ],
+      "method_b_mean_mae_cm": 3.13,
+      "method_b_vol15_accepted_pct": 43.1
+    },
+    "book": {
+      "total": 200,
+      "accepted": 182,
+      "rejected": 18,
+      "method_a_mae_LWH_cm": [
+        3.93,
+        2.68,
+        1.67
+      ],
+      "method_a_mean_mae_cm": 2.76,
+      "method_a_iou_accepted": 0.396,
+      "method_a_iou_rej_inclusive": 0.361,
+      "method_a_vol15_accepted_pct": 25.3,
+      "method_a_vol15_rej_inclusive_pct": 23.0,
+      "method_b_mae_LWH_cm": [
+        24.01,
+        11.95,
+        1.52
+      ],
+      "method_b_mean_mae_cm": 12.49,
+      "method_b_vol15_accepted_pct": 24.2
+    },
+    "trunc_gate": {
+      "frame_trunc_reject_pct": 14.5,
+      "frame_false_reject_pct": 0.0,
+      "video_trunc_reject_pct": 3.8,
+      "video_false_reject_pct": 4.4
+    },
+    "mean_geom_a_s": 0.0005,
+    "mean_geom_b_s": 0.0002
+  },
+  "phase1_candidate": {
+    "overall": {
+      "total": 400,
+      "accepted": 336,
+      "rejected": 64,
+      "method_a_mae_LWH_cm": [
+        4.76,
+        4.31,
+        2.42
+      ],
+      "method_a_mean_mae_cm": 3.83,
+      "method_a_iou_accepted": 0.424,
+      "method_a_iou_rej_inclusive": 0.356,
+      "method_a_vol15_accepted_pct": 29.5,
+      "method_a_vol15_rej_inclusive_pct": 24.8,
+      "method_b_mae_LWH_cm": [
+        5.07,
+        3.62,
+        2.11
+      ],
+      "method_b_mean_mae_cm": 3.6,
+      "method_b_vol15_accepted_pct": 35.7
+    },
+    "cereal_box": {
+      "total": 200,
+      "accepted": 178,
+      "rejected": 22,
+      "method_a_mae_LWH_cm": [
+        6.0,
+        5.61,
+        3.18
+      ],
+      "method_a_mean_mae_cm": 4.93,
+      "method_a_iou_accepted": 0.432,
+      "method_a_iou_rej_inclusive": 0.384,
+      "method_a_vol15_accepted_pct": 32.6,
+      "method_a_vol15_rej_inclusive_pct": 29.0,
+      "method_b_mae_LWH_cm": [
+        3.3,
+        2.56,
+        2.65
+      ],
+      "method_b_mean_mae_cm": 2.84,
+      "method_b_vol15_accepted_pct": 46.6
+    },
+    "book": {
+      "total": 200,
+      "accepted": 158,
+      "rejected": 42,
+      "method_a_mae_LWH_cm": [
+        3.37,
+        2.85,
+        1.57
+      ],
+      "method_a_mean_mae_cm": 2.6,
+      "method_a_iou_accepted": 0.416,
+      "method_a_iou_rej_inclusive": 0.328,
+      "method_a_vol15_accepted_pct": 25.9,
+      "method_a_vol15_rej_inclusive_pct": 20.5,
+      "method_b_mae_LWH_cm": [
+        7.05,
+        4.81,
+        1.51
+      ],
+      "method_b_mean_mae_cm": 4.46,
+      "method_b_vol15_accepted_pct": 23.4
+    },
+    "trunc_gate": {
+      "frame_trunc_reject_pct": 87.9,
+      "frame_false_reject_pct": 9.4,
+      "video_trunc_reject_pct": 30.8,
+      "video_false_reject_pct": 6.7
+    },
+    "mean_geom_a_s": 0.0113,
+    "mean_geom_b_s": 0.0003
+  }
+}

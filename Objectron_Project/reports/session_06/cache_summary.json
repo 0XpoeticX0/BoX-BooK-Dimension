@@ -1,0 +1,36 @@
+{
+  "train": {
+    "split": "train",
+    "tag": "train",
+    "videos": 2458,
+    "video_counts": {
+      "cereal_box": 1075,
+      "book": 1383
+    },
+    "frames": 17979,
+    "cpu_time_s": 191.53,
+    "throughput_fps": 93.87,
+    "throughput_vps": 12.83,
+    "rss_peak_mb": 2469.3,
+    "disk_size_mb": 1613.11,
+    "feature_file": "E:\\Compitation\\Objectron_Project\\feature_cache\\session_06\\train_features_fp16.dat"
+  },
+  "val": {
+    "split": "val",
+    "tag": "val",
+    "videos": 400,
+    "video_counts": {
+      "cereal_box": 200,
+      "book": 200
+    },
+    "frames": 2425,
+    "cpu_time_s": 26.36,
+    "throughput_fps": 92.0,
+    "throughput_vps": 15.18,
+    "rss_peak_mb": 1097.9,
+    "disk_size_mb": 217.58,
+    "feature_file": "E:\\Compitation\\Objectron_Project\\feature_cache\\session_06\\val_features_fp16.dat"
+  },
+  "total_extract_cpu_s": 217.89,
+  "total_disk_gb": 1.79
+}

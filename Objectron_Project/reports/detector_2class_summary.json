@@ -1,0 +1,8 @@
+{
+  "cpu_time_s": 704.3,
+  "map50": 0.978,
+  "map50_95": 0.7617,
+  "onnx_path": "E:\\Compitation\\Objectron_Project\\exported_models\\detector_book_cereal.onnx",
+  "android_onnx_path": "E:\\Compitation\\android_native_app\\app\\src\\main\\assets\\models\\detector_book_cereal.onnx",
+  "onnx_size_bytes": 10499004
+}

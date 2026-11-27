@@ -1,0 +1,9 @@
+{
+  "exported_at": "2026-11-27T17:58:28Z",
+  "best_checkpoint": "E:\\Compitation\\Objectron_Project\\checkpoints\\session_05\\best_checkpoint.pt",
+  "pt_model": "E:\\Compitation\\Objectron_Project\\exported_models\\boxcornernet_session5_best.pt",
+  "torchscript_model": "E:\\Compitation\\Objectron_Project\\exported_models\\boxcornernet_session5_torchscript.pt",
+  "onnx_model": "E:\\Compitation\\Objectron_Project\\exported_models\\boxcornernet_session5_best.onnx",
+  "onnx_parity_max_diff": null,
+  "use_spatial_grid": false
+}

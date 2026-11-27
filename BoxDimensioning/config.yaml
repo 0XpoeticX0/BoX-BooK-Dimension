@@ -1,0 +1,25 @@
+data:
+  objectron_base_url: "https://storage.googleapis.com/objectron"
+  categories: ["cereal_box", "book"]
+  train_videos: 150
+  test_videos: 50
+  chessboard_pattern: [9, 6]
+  chessboard_square_size_mm: 25.0
+
+quality_gate:
+  blur_threshold: 100.0        # variance of Laplacian; below = blurry
+  baseline_min_m: 0.05         # minimum translation between frames (meters)
+  fit_residual_max: 0.03       # max cuboid fit residual (meters)
+  truncation_margin_px: 5      # pixels from edge = truncated
+
+volumetric:
+  divisor: 5000                # L*W*H cm / 5000 = kg
+
+method_a:
+  min_frames: 2
+  feature_detector: "SIFT"    # or "ORB"
+  ransac_threshold: 1.0
+
+method_b:
+  depth_model: "midas"
+  scale_method: "ar_points"
