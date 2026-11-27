@@ -41,12 +41,25 @@ Objectron_Project/validation_results/
 Objectron_Project/recovery/
 Objectron_Project/dataset_manifest/
 checkpoints/
-BoxDimensioning/checkpoints/
 outputs/
 data/
 sample_frames/
 ChatMe/
 TrueDeed/
+
+# Legacy prototypes & root scratch debug files
+BoxDimensioning/
+scripts/
+ui/
+configs/
+/*.py
+/*.html
+/*.js
+/*.bat
+/*.onnx
+/*.obj
+/*.glb
+/*.docx
+/*.pdf
 /*.jpg
 /*.png
-/*.js
