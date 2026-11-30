@@ -22,7 +22,7 @@ This file defines the strict, non-negotiable architectural guardrails and engine
 ### RULE 3: LOCAL CPU/DIRECTML EFFICIENCY & BOUNDED LATENCY
 - **Model Efficiency:** AI models (`SAM 2.1 Tiny` / `MobileSAM`, `Depth-Anything-V2-Small`) must run efficiently on local CPU / DirectML.
 - **Latency Threshold (A7):** Multi-view Method A geometric cuboid fitting must execute in $\le 2.0\text{ seconds}$ per measurement on CPU.
-- **Training Guardrail:** Any fine-tuning or keypoint head training on Objectron training frames must strictly require $\le 1\text{ GPU-hour}$ (or $\le 15\text{ minutes}$ on a lightweight head).
+- **Training Guardrail (Updated 2026-11-28):** For the legacy 2-class Objectron baseline, cumulative GPU usage was recorded at 0.86 GPU-hours against the original 1.0 GPU-hour limit. For the expanded 20 GB Universal Rectangular-Object training project, the user explicitly authorized **continuous progressive training** (`training_budget_mode: continuous`, `max_training_hours: null`, `enforce_legacy_one_hour_limit: false`, `allow_progressive_training: true`). Do not stop training after one hour; stop only on dataset exhaustion, validation convergence/plateau, hardware/thermal/disk safety limits, or explicit user interruption. Always distinguish CPU time, local GPU time, and cloud GPU time.
 
 ---
 

@@ -1,0 +1,215 @@
+# Master Configuration: 20 GB Universal Rectangular-Object Dataset & Progressive Training
+project:
+  name: "BoX-BooK-Dimension-Universal-20GB"
+  version: "1.0.0"
+  supported_domain: "Rigid rectangular box-like objects (cartons, parcels, medicine/electronics/shoe/cosmetic/food/cereal/storage boxes, books)"
+  unsupported_shapes: "Irregular bags, cylinders, bottles, cups, spheres, flat signs/posters, screens, furniture surfaces"
+
+paths:
+  workspace_root: "E:/Compitation"
+  data_root: "E:/Compitation/universal_20gb_dataset"
+  raw_shards_dir: "E:/Compitation/universal_20gb_dataset/raw_shards"
+  manifests_dir: "E:/Compitation/universal_20gb_dataset/manifests"
+  reports_dir: "E:/Compitation/universal_20gb_dataset/reports"
+  checkpoints_dir: "E:/Compitation/checkpoints/universal_20gb"
+  exported_models_dir: "E:/Compitation/checkpoints/universal_20gb/exported"
+  baselines:
+    session_05_ckpt: "E:/Compitation/Objectron_Project/checkpoints/session_05/best_checkpoint.pt"
+    session_06_ckpt: "E:/Compitation/Objectron_Project/checkpoints/session_06/best_checkpoint.pt"
+    session_06_ts: "E:/Compitation/Objectron_Project/exported_models/boxcornernet_session6_spatial_ts.pt"
+    yolo11n_2class_pt: "E:/Compitation/Objectron_Project/checkpoints/detector_2class/yolo11n_book_cereal/weights/best.pt"
+    existing_objectron_manifest: "E:/Compitation/Objectron_Project/dataset_manifest/expanded_manifest.json"
+    existing_val_records: "E:/Compitation/Objectron_Project/feature_cache/session_06/val_records.json"
+
+storage_budget:
+  total_target_gb: 20.0
+  min_free_disk_gb: 35.0
+  shard_size_mb: 256
+  download_workers: 4
+  max_retries: 5
+  backoff_base_seconds: 2.0
+  timeout_seconds: 60
+  verify_sha256: true
+  atomic_shards: true
+  cleanup_raw_archives_after_extract: true
+
+sources:
+  omni3d:
+    enabled: true
+    target_gb: 6.0
+    role: "3d_geometry_and_detector"
+    license: "CC BY-NC 4.0 / Research (varies by sub-dataset; Meta Omni3D)"
+    repo_url: "https://github.com/facebookresearch/omni3d"
+    urls:
+      annotations_zip: "https://dl.fbaipublicfiles.com/omni3d_data/Omni3D_json.zip"
+      objectron_images_zip: "https://dl.fbaipublicfiles.com/omni3d_data/objectron_images.zip"
+      arkitscenes_images_zip: "https://dl.fbaipublicfiles.com/omni3d_data/ARKitScenes_images.zip"
+    target_categories:
+      - "box"
+      - "cereal box"
+      - "books"
+      - "stationery"
+    require_valid3d: true
+    require_positive_dimensions: true
+    require_valid_k: true
+    output_dir: "E:/Compitation/universal_20gb_dataset/omni3d"
+
+  objectron:
+    enabled: true
+    target_gb: 4.0
+    role: "3d_geometry_and_detector"
+    license: "Google Objectron Computational Use of Data Agreement"
+    repo_url: "https://github.com/google-research-datasets/Objectron"
+    base_url: "https://storage.googleapis.com/objectron"
+    categories:
+      book:
+        role: "positive_box_like"
+      cereal_box:
+        role: "positive_box_like"
+      laptop:
+        role: "auxiliary_rigid_cuboid_only"
+    frames_per_video_min: 8
+    frames_per_video_max: 16
+    deduplicate_against_existing_manifest: true
+    output_dir: "E:/Compitation/universal_20gb_dataset/objectron"
+
+  blenderproc_synthetic:
+    enabled: true
+    target_gb: 4.0
+    role: "3d_geometry_and_detector"
+    is_synthetic: true
+    license: "GPL-3.0 (BlenderProc generator) / Project-owned generated assets"
+    repo_url: "https://github.com/DLR-RM/BlenderProc"
+    min_scenes: 30000
+    target_scenes: 40000
+    multi_object_scene_ratio: 0.40
+    hard_negative_scene_ratio: 0.12
+    multiview_scene_ratio: 0.25
+    families:
+      - "brown_shipping_carton"
+      - "corrugated_courier_parcel"
+      - "moving_box"
+      - "medicine_carton"
+      - "pharmaceutical_packaging"
+      - "electronics_box"
+      - "computer_component_packaging"
+      - "shoe_box"
+      - "cosmetic_box"
+      - "food_carton"
+      - "cereal_box"
+      - "household_product_carton"
+      - "storage_box"
+      - "stationery_box"
+      - "book_cuboid"
+      - "generic_rectangular_package"
+    output_dir: "E:/Compitation/universal_20gb_dataset/blenderproc_synthetic"
+
+  objects365:
+    enabled: true
+    target_gb: 3.0
+    role: "2d_detector_and_objectness_only"
+    license: "Objects365 Academic/Non-Commercial Research License (no image redistribution)"
+    website_url: "https://www.objects365.org/download.html"
+    urls:
+      train_annotations_tar: "https://dorc.ks3-cn-beijing.ksyun.com/data-set/2020Objects365%E6%95%B0%E6%8D%AE%E9%9B%86/train/zhiyuan_objv2_train.tar.gz"
+      patch_url_template: "https://dorc.ks3-cn-beijing.ksyun.com/data-set/2020Objects365%E6%95%B0%E6%8D%AE%E9%9B%86/train/patch{idx}.tar.gz"
+      max_patch_idx: 50
+    positive_classes:
+      - "Book"
+      - "Storage box"
+      - "Computer Box"
+    hard_negative_classes:
+      - "Bottle"
+      - "Cup"
+      - "Handbag/Satchel"
+      - "Leather Shoes"
+    allow_3d_corner_supervision: false
+    output_dir: "E:/Compitation/universal_20gb_dataset/objects365"
+
+  sku110k:
+    enabled: true
+    target_gb: 3.0
+    role: "2d_product_candidate_only"
+    license: "SKU-110K Non-Commercial Research License"
+    repo_url: "https://github.com/eg4000/SKU110K_CVPR19"
+    urls:
+      archive_tar_gz: "http://trax-geometry.s3.amazonaws.com/cvpr_challenge/SKU110K_fixed.tar.gz"
+    detector_class: "product_candidate"
+    allow_3d_corner_supervision: false
+    output_dir: "E:/Compitation/universal_20gb_dataset/sku110k"
+
+ontology:
+  detector_classes:
+    0: "box_like_object"
+    1: "product_candidate"
+  geometry_class_agnostic: true
+  session6_corner_convention:
+    description: "Objectron UNIT_8 order: (-,-,-), (-,-,+), (-,+,-), (-,+,+), (+,-,-), (+,-,+), (+,+,-), (+,+,+)"
+    L_pairs: [[0, 4], [1, 5], [2, 6], [3, 7]]
+    W_pairs: [[0, 2], [1, 3], [4, 6], [5, 7]]
+    H_pairs: [[0, 1], [2, 3], [4, 5], [6, 7]]
+
+progressive_gates:
+  detector_start:
+    min_verified_2d_instances: 500
+    min_real_sources: 1
+    require_hard_negatives: true
+  corner_model_start:
+    min_verified_real_3d_frames: 200
+    min_real_3d_sources: 1
+    min_verified_synthetic_3d_frames: 500
+    require_projection_checks_passed: true
+
+balancing:
+  geometry_batch_ratios:
+    omni3d: 0.35
+    objectron: 0.25
+    blenderproc_synthetic: 0.40
+  detector_batch_ratios:
+    box_like_geometry_and_objects365: 0.40
+    objects365_selected: 0.30
+    sku110k_product_candidate: 0.30
+  replay_ratio: 0.15
+  shuffle_buffer_size: 4096
+
+training:
+  seed: 42
+  img_size_geometry: 224
+  img_size_detector: 320
+  batch_size_geometry: 32
+  batch_size_detector: 32
+  lr_backbone: 0.0001
+  lr_head: 0.0008
+  weight_decay: 0.0001
+  grad_clip_norm: 2.0
+  mixed_precision: true
+  early_stopping_patience: 6
+  edge_loss_weights:
+    corner: 20.0
+    visibility: 0.5
+    edge_alignment: 1.5
+    cuboid_orthogonality: 1.0
+    reprojection: 2.0
+    objectness: 0.3
+
+validation:
+  reprojection_max_err_px: 25.0
+  min_box_area_px: 196
+  dedup_hamming_threshold: 5
+  split_ratios:
+    train: 0.80
+    val: 0.10
+    test: 0.10
+
+compute_budget:
+  training_budget_mode: "continuous"
+  max_training_hours: null
+  enforce_legacy_one_hour_limit: false
+  allow_progressive_training: true
+  historical_prior_gpu_hours: 0.86
+  legacy_one_hour_limit_archived: 1.0
+  require_budget_approval_for_extended_training: false
+  track_separate_compute_clocks: true
+  safety_limits:
+    min_free_disk_gb: 20.0
+    max_ram_usage_pct: 90.0

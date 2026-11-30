@@ -48,10 +48,12 @@ ChatMe/
 TrueDeed/
 
 # Legacy prototypes & root scratch debug files
-BoxDimensioning/
-scripts/
-ui/
-configs/
+/BoxDimensioning/
+/scripts/
+/ui/
+/configs/
+/runs/
+/universal_20gb_dataset/
 /*.py
 /*.html
 /*.js

@@ -15,9 +15,23 @@ On-device 3D Box & Book Dimensioning for Volumetric-Weight Billing.
 | ![Cereal Input](examples/cereal_input.jpg) | ![Cereal Calibrated 3D](examples/cereal_quick_3d_calibrated.png) |
 
 ## Architecture
-- **`android_native_app/`** — Native Kotlin Android application with two independent product flavors:
-  - `vio` (`com.boxdim.ai`): Redmi Note 12 Camera2 + IMU Visual-Inertial Odometry (VIO) + Single-View Quick 3D Scan.
-  - `arcore` (`com.boxdim.ar`): Motorola moto g96 5G ARCore 6-DoF + Depth API + Single-View Quick 3D Scan.
+- **`android_parcel_v3/`** — **Parcel3D (`com.boxdim.parcel3d`, `v3.4.0-offline`)** native Kotlin + Jetpack Compose Material 3 offline parcel dimensioning app for Redmi Note 12 (Android 15, Snapdragon 685):
+  - **On-Device AI Models** (`android_parcel_v3/app/src/main/assets/models/`):
+    - `yolo11n_parcel_320.onnx` (`10.05 MB`) — Parcel bounding-box detector
+    - `v1_class_agnostic_224.onnx` (`16.37 MB`) — Class-agnostic 8-corner DSNT geometry model
+  - **Tracking, Edge Refinement & VIO**:
+    - `PersistentPackageTracker` (`PKG-xx` track ID, 5-frame dip bridging with optical-flow shift, corner jump outlier rejection)
+    - `ImageEdgeEvidence` (Sobel local corner refinement, visible vs. hidden 12-edge scoring, full-frame blur)
+    - `VisualInertialOdometry` + `ImuSynchronizer` + `CameraCalibration` (Camera2 + IMU VIO without ARCore)
+    - `GeometrySolver3D` (multi-view DLT triangulation & rigid cuboid fitting) + `SingleViewSolver3D`
+  - **Automatic Result States**: `Measuring`, `Measurement successful`, `Low confidence — rescan required`, `Metric calibration required`, `Unsupported object geometry`, plus automatic Volume (`L × W × H`), Volumetric Weight (`L × W × H / divisor`, default `5000`), Camera Distance, SQLite history (with `NULL` for unscaled dimensions), and JSON export.
+  - **Build & Unit Test**:
+    ```powershell
+    cd android_parcel_v3
+    .\gradlew.bat :app:testDebugUnitTest :app:assembleRelease --no-daemon
+    ```
+- **`universal_pipeline/`** — Universal 20 GB training, ONNX export, and validation pipeline (`config_20gb.yaml`, `RUN_INSTRUCTIONS.md`).
+- **`android_native_app/`** — Legacy native Kotlin Android application (`vio` / `arcore` flavors).
 - **`Objectron_Project/`** — Training, ONNX export, and validation scripts (`eval_f4_single_vs_f3.py`).
 - **On-Device AI Models** (`android_native_app/app/src/main/assets/models/`):
   - `detector_book_cereal.onnx` — 2-class YOLO11n (`Book`, `Cereal Box`)
